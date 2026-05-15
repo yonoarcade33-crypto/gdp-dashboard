@@ -1,0 +1,70 @@
+import streamlit as st
+from streamlit_lottie import st_lottie
+import requests
+from datetime import datetime
+
+# --- SETTINGS ---
+st.set_page_config(page_title="My Fitness Journey", page_icon="⚡")
+
+def load_lottieurl(url: str):
+    r = requests.get(url)
+    return r.json() if r.status_code == 200 else None
+
+# Animations
+lottie_hello = load_lottieurl("https://assets9.lottiefiles.com/packages/lf20_px0wa3p6.json")
+lottie_gym = load_lottieurl("https://assets1.lottiefiles.com/packages/lf20_m6cu96.json")
+
+# --- DATA ---
+NAME = "Your Name"
+BIO = "Dedication in the gym, efficiency in the code. I track my progress and push my limits daily."
+ROUTINE = {
+    "Monday": {"focus": "Chest + Triceps", "icon": "🥊"},
+    "Tuesday": {"focus": "Back + Biceps", "icon": "💪"},
+    "Wednesday": {"focus": "Shoulders + Legs", "icon": "🦵"},
+    "Thursday": {"focus": "Chest + Triceps (Var)", "icon": "🔥"},
+    "Friday": {"focus": "Back + Biceps (Var)", "icon": "⚡"},
+    "Saturday": {"focus": "Shoulders + Legs (Var)", "icon": "🏔️"},
+    "Sunday": {"focus": "Rest & Recovery", "icon": "🧘"},
+}
+
+# --- UI LAYOUT ---
+col1, col2 = st.columns([1, 2])
+
+with col1:
+    if lottie_hello:
+        st_lottie(lottie_hello, height=200)
+
+with col2:
+    st.title(f"Hi, I'm {NAME}!")
+    st.write(BIO)
+    
+st.write("---")
+
+# --- ANIMATED ROUTINE SECTION ---
+st.subheader("🗓️ Weekly Discipline")
+
+current_day = datetime.now().strftime("%A")
+
+for day, info in ROUTINE.items():
+    # If it's today, make it pop!
+    if day == current_day:
+        st.info(f"### **{day}: {info['icon']} {info['focus']}**")
+        st.caption("✨ THIS IS THE CURRENT FOCUS")
+        st.progress(100) # Full bar for today
+    else:
+        st.write(f"**{day}**: {info['focus']}")
+        st.progress(20) # Dimmed bars for other days
+
+# --- FOOTER ---
+st.sidebar.title("Contact / Socials")
+st.sidebar.info("""
+- 💻 GitHub: [your-profile]
+- 📸 Instagram: [@your-handle]
+- 📧 Email: contact@domain.com
+""")
+
+st.write("---")
+if st.button("Generate Random Motivation"):
+    quotes = ["The only bad workout is the one that didn't happen.", "Discipline > Motivation.", "Keep showing up."]
+    import random
+    st.success(random.choice(quotes))
